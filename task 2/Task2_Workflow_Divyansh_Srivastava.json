@@ -1,0 +1,932 @@
+{
+  "name": "Crypto News",
+  "nodes": [
+    {
+      "parameters": {
+        "url": "=https://pro-api.coinmarketcap.com/v2/cryptocurrency/info?id={{ $json.id }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-CMC_PRO_API_KEY",
+              "value": "dbef4449a89343ea9b16ecc254bdca18"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "28e30e2a-f2c2-4e13-b1f2-c0d578dbeb16",
+      "name": "Fetch Crypto Info",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        1184,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://pro-api.coinmarketcap.com/v1/cryptocurrency/listings/latest",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-CMC_PRO_API_KEY",
+              "value": "dbef4449a89343ea9b16ecc254bdca18"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "3e7a314e-edc2-42ff-b940-085a9ece162f",
+      "name": "Fetch Latest Crypto",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -384,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "data",
+        "options": {}
+      },
+      "id": "01694a5c-6fc6-4744-9aa0-d451cedd6a54",
+      "name": "Extract Crypto List",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        -160,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "maxItems": 5
+      },
+      "id": "73a5cf06-3446-41e6-86e2-3579427414f2",
+      "name": "Get Top 5",
+      "type": "n8n-nodes-base.limit",
+      "typeVersion": 1,
+      "position": [
+        64,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "sortFieldsUi": {
+          "sortField": [
+            {
+              "fieldName": "cmc_rank"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "80af7de7-625b-4426-bbc3-2c7322aaac37",
+      "name": "Sort by Rank",
+      "type": "n8n-nodes-base.sort",
+      "typeVersion": 1,
+      "position": [
+        288,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "09e5b626-0c67-4588-8b82-4ce96c2d4517",
+              "name": "id",
+              "value": "={{ $json.id }}",
+              "type": "number"
+            },
+            {
+              "id": "ed5ef2cf-12a9-4ad4-baec-7cb177e6bab3",
+              "name": "name",
+              "value": "={{ $json.name }}",
+              "type": "string"
+            },
+            {
+              "id": "b1c5fc86-c17b-4407-8000-c2b6bdcf36f3",
+              "name": "symbol",
+              "value": "={{ $json.symbol }}",
+              "type": "string"
+            },
+            {
+              "id": "63365875-eb08-44d3-bcd9-1dc432d8b465",
+              "name": "slug",
+              "value": "={{ $json.slug }}",
+              "type": "string"
+            },
+            {
+              "id": "5e9c3841-cabf-4e49-9e60-5e7e0aeccf8f",
+              "name": "cmc_rank",
+              "value": "={{ $json.cmc_rank }}",
+              "type": "number"
+            },
+            {
+              "id": "626188a0-3dda-474b-a790-58188211e00c",
+              "name": "quote.USD.price",
+              "value": "={{ $json.quote.USD.price }}",
+              "type": "number"
+            },
+            {
+              "id": "477dd8d0-0c4b-47e8-ac15-765718342711",
+              "name": "quote.USD.percent_change_1h",
+              "value": "={{ $json.quote.USD.percent_change_1h }}",
+              "type": "number"
+            },
+            {
+              "id": "1eb7049c-cac3-474a-94a3-a464fd0159c3",
+              "name": "quote.USD.percent_change_24h",
+              "value": "={{ $json.quote.USD.percent_change_24h }}",
+              "type": "number"
+            },
+            {
+              "id": "e67539fa-9e28-435a-80a9-1c211d47ec79",
+              "name": "quote.USD.market_cap",
+              "value": "={{ $json.quote.USD.market_cap }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "73f28640-ea9d-4747-9fb8-c2130b3357b4",
+      "name": "Prepare Summary Data",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        512,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "divynash.sri23@gmail.com",
+        "subject": "Crypto Workflow Error - Google Sheets Storage Failed",
+        "message": "An error occurred while storing cryptocurrency data to Google Sheets. Please check the workflow execution logs for details.",
+        "options": {}
+      },
+      "id": "cac3f4f9-d784-4b0a-88cc-2ebbe102c371",
+      "name": "Send Error Notification",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        2080,
+        192
+      ],
+      "webhookId": "94e712f4-79d0-4bda-bbf5-283c1bcf8538",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "fIsWR99xLFmMKKJ3",
+          "name": "Gmail OAuth2 API"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "b099ea44-bd3e-4eed-bdcd-5232d0c3fd0c",
+              "leftValue": "={{ $('Store Summary to Sheet').item.json.percentage_change_24h }}",
+              "rightValue": 1,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "cf01b827-d26e-49e8-bdf6-547f9599cd29",
+      "name": "Check Price Change",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1184,
+        -176
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "cf2f670d-aa2e-4616-9411-d21bd9432077",
+              "name": "Alert Type",
+              "value": "Low Priority",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "131b112f-346c-4c62-803a-9ba8fe3b01b7",
+      "name": "Set Low Alert",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1408,
+        -272
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "divynash.sri23@gmail.com",
+        "subject": "Crypto Alert - Low Priority",
+        "message": "Price change is below threshold",
+        "options": {}
+      },
+      "id": "49fe55fa-492d-4bd2-ad87-20040285de14",
+      "name": "Send Low Alert Email",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1632,
+        -272
+      ],
+      "webhookId": "f05a88c9-603d-4eaf-95c4-a7789dad9e8b",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "fIsWR99xLFmMKKJ3",
+          "name": "Gmail OAuth2 API"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "cf2f670d-aa2e-4616-9411-d21bd9432077",
+              "name": "Alert Type",
+              "value": "High Priority",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "53226210-5c5a-4d62-995e-01e8935e3fee",
+      "name": "Set High Alert",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1408,
+        -80
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "divynash.sri23@gmail.com",
+        "subject": "Crypto Alert - High Priority",
+        "message": "Significant price change detected",
+        "options": {}
+      },
+      "id": "73d8aff3-8996-41c8-b41f-4535b7fb76c7",
+      "name": "Send High Alert Email",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1632,
+        -80
+      ],
+      "webhookId": "1acadd5a-c043-4d0b-ac0c-0554ef730c9b",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "fIsWR99xLFmMKKJ3",
+          "name": "Gmail OAuth2 API"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "data",
+        "options": {}
+      },
+      "id": "731ee3cb-592c-414f-bccf-e685599bed87",
+      "name": "Extract Details",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        1408,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "22a9b855-abb3-4f0d-81a8-753825965d80",
+              "name": "id",
+              "value": "={{ $json.id }}",
+              "type": "number"
+            },
+            {
+              "id": "9707ae1b-9ebd-42fd-a0c0-bf4210d34d3f",
+              "name": "name",
+              "value": "={{ $json.name }}",
+              "type": "string"
+            },
+            {
+              "id": "3cca9a48-7a33-4a01-bcb6-9770c894a1bb",
+              "name": "category",
+              "value": "={{ $json.category }}",
+              "type": "string"
+            },
+            {
+              "id": "918094f6-625b-4b35-84a7-29dc5409362c",
+              "name": "description",
+              "value": "={{ $json.description }}",
+              "type": "string"
+            },
+            {
+              "id": "678ea258-f8e3-4bc4-b11b-60d9d0bafacb",
+              "name": "slug",
+              "value": "={{ $json.slug }}",
+              "type": "string"
+            },
+            {
+              "id": "49a276d0-56cf-4605-84a5-fc20810b80fb",
+              "name": "logo",
+              "value": "={{ $json.logo }}",
+              "type": "string"
+            },
+            {
+              "id": "4282bfb0-f178-4cbb-8b79-3bf506ad12aa",
+              "name": "urls",
+              "value": "={{ $json.urls }}",
+              "type": "object"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "6f6b112f-04cf-475a-9b11-f5d6a9e6f460",
+      "name": "Prepare Detail Data",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1632,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "8bac4e40-fdef-4d02-a73c-4945896a090e",
+      "name": "Process Each Crypto",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        960,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/1pgxKtt7q_LC1Fir5EY4px9w6dRWdenefAFKFZeA7HDs/edit?usp=sharing",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1pgxKtt7q_LC1Fir5EY4px9w6dRWdenefAFKFZeA7HDs/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "id": "={{ $json.id }}",
+            "name": "={{ $json.name }}",
+            "symbol": "={{ $json.symbol }}",
+            "slug": "={{ $json.slug }}",
+            "cmc_rank": "={{ $json.cmc_rank }}",
+            "price": "={{ $json.quote.USD.price }}",
+            "percentage_change_1h": "={{ $json.quote.USD.percent_change_1h }}",
+            "percentage_change_24h": "={{ $json.quote.USD.percent_change_24h }}",
+            "market_cap": "={{ $json.quote.USD.market_cap }}"
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "name",
+              "displayName": "name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "symbol",
+              "displayName": "symbol",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "slug",
+              "displayName": "slug",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "cmc_rank",
+              "displayName": "cmc_rank",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "quote",
+              "displayName": "quote",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "price",
+              "displayName": "price",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "percentage_change_1h",
+              "displayName": "percentage_change_1h",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "percentage_change_24h",
+              "displayName": "percentage_change_24h",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "market_cap",
+              "displayName": "market_cap",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "a19d93c5-3f1f-4c2c-9dba-5b89c0f92c58",
+      "name": "Store Summary to Sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        736,
+        112
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "oFkbuEAAHAeDRopn",
+          "name": "Google Sheets OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/1pgxKtt7q_LC1Fir5EY4px9w6dRWdenefAFKFZeA7HDs/edit?usp=sharing",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 847328924,
+          "mode": "list",
+          "cachedResultName": "Sheet2",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1pgxKtt7q_LC1Fir5EY4px9w6dRWdenefAFKFZeA7HDs/edit#gid=847328924"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "id": "={{ $json.id }}",
+            "name": "={{ $json.name }}",
+            "category": "={{ $json.category }}",
+            "description": "={{ $json.description }}",
+            "slug": "={{ $json.slug }}",
+            "logo": "={{ $json.logo }}",
+            "website": "={{ $json.urls.website[0] }}",
+            "message_board": "={{ $json.urls.message_board[0] }}",
+            "reddit": "={{ $json.urls.reddit[0] }}",
+            "technical_doc": "={{ $json.urls.technical_doc[0] }}",
+            "source_code": "={{ $json.urls.source_code[0] }}"
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "name",
+              "displayName": "name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "category",
+              "displayName": "category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "description",
+              "displayName": "description",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "slug",
+              "displayName": "slug",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "logo",
+              "displayName": "logo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "website",
+              "displayName": "website",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "message_board",
+              "displayName": "message_board",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "reddit",
+              "displayName": "reddit",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "technical_doc",
+              "displayName": "technical_doc",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "source_code",
+              "displayName": "source_code",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "fbed0eb8-5f97-490c-987f-47c82690c573",
+      "name": "Store Crypto Details",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1856,
+        192
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "oFkbuEAAHAeDRopn",
+          "name": "Google Sheets OAuth2 API"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "path": "dd710341-a116-4fe9-a73a-dcf93f7d66d6",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -608,
+        112
+      ],
+      "id": "8e339e3c-2194-42e1-9faf-b58154093d06",
+      "name": "Webhook",
+      "webhookId": "dd710341-a116-4fe9-a73a-dcf93f7d66d6"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Fetch Crypto Info": {
+      "main": [
+        [
+          {
+            "node": "Extract Details",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Latest Crypto": {
+      "main": [
+        [
+          {
+            "node": "Extract Crypto List",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Crypto List": {
+      "main": [
+        [
+          {
+            "node": "Get Top 5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Top 5": {
+      "main": [
+        [
+          {
+            "node": "Sort by Rank",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sort by Rank": {
+      "main": [
+        [
+          {
+            "node": "Prepare Summary Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Summary Data": {
+      "main": [
+        [
+          {
+            "node": "Store Summary to Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Price Change": {
+      "main": [
+        [
+          {
+            "node": "Set Low Alert",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Set High Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Low Alert": {
+      "main": [
+        [
+          {
+            "node": "Send Low Alert Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set High Alert": {
+      "main": [
+        [
+          {
+            "node": "Send High Alert Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Details": {
+      "main": [
+        [
+          {
+            "node": "Prepare Detail Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Detail Data": {
+      "main": [
+        [
+          {
+            "node": "Store Crypto Details",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Process Each Crypto": {
+      "main": [
+        [
+          {
+            "node": "Check Price Change",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Fetch Crypto Info",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Store Summary to Sheet": {
+      "main": [
+        [
+          {
+            "node": "Process Each Crypto",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Store Crypto Details": {
+      "main": [
+        [
+          {
+            "node": "Process Each Crypto",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send Error Notification",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Fetch Latest Crypto",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "903de343-fc7d-4dbd-ac9c-b9fa46a8e30b",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "1950761a632e9497acb33df6f3bdc96a735cba4ee90d96cfb8ca3a014f519537"
+  },
+  "id": "OplV4ycJmtz5c23P",
+  "tags": []
+}
