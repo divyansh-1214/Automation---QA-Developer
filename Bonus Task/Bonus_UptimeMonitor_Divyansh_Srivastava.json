@@ -1,0 +1,357 @@
+{
+  "name": "website tracker",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes"
+            }
+          ]
+        }
+      },
+      "id": "133e2be3-f6c3-4d01-8c67-3a341641742a",
+      "name": "Every 5 Minutes",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        -16
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://demo.realworld.show/",
+        "options": {}
+      },
+      "id": "79f9f295-380f-4f21-a63d-726005dfc881",
+      "name": "Check Website Status",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        224,
+        -16
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a1b2c3d4-5678-90ab-cdef-1234567890ab",
+              "name": "Status",
+              "value": "={{ $json.statusCode ?? \"error\" }}",
+              "type": "string"
+            },
+            {
+              "id": "b2c3d4e5-6789-01bc-def1-234567890abc",
+              "name": "timestamp",
+              "value": "={{ $now.toISO() }}",
+              "type": "string"
+            },
+            {
+              "id": "c3d4e5f6-7890-12cd-ef12-34567890abcd",
+              "name": "result",
+              "value": "failed",
+              "type": "string"
+            },
+            {
+              "id": "d4e5f6a7-8901-23de-f123-4567890abcde",
+              "name": "error",
+              "value": "={{ $json.error ?? \"Unknown error\" }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "cd62563d-0427-4501-9f53-2c69359919cb",
+      "name": "Log Error Status",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        448,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "divyansh.sri23@gmail.com",
+        "subject": "=🚨 Website Down - {{ $now.toFormat(\"MMM d, HH:mm\") }}",
+        "emailType": "text",
+        "message": "=Alert: The website https://demo.realworld.show/ is not responding.\n\nError: {{ $json.error }}\nTimestamp: {{ $now.toISO() }}\n\nPlease investigate immediately.",
+        "options": {}
+      },
+      "id": "5053bb0a-e903-434c-b56e-357dc3a8a62b",
+      "name": "Send Error Alert",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        672,
+        80
+      ],
+      "webhookId": "7150df1e-bf14-4447-9e23-9e0e2917f799",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "fIsWR99xLFmMKKJ3",
+          "name": "Gmail OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "id": "20df9a13-fe8f-4482-8e25-c0539a18c5d2",
+      "name": "Merge Results",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        896,
+        -16
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e34d526b-b5aa-409f-aead-c1682063dbd2",
+              "name": "Status",
+              "value": "=200",
+              "type": "string"
+            },
+            {
+              "id": "6a6dc363-adae-4357-80e6-45d701b99fb5",
+              "name": "timestamp",
+              "value": "={{ $now.toISO() }}",
+              "type": "string"
+            },
+            {
+              "id": "c7f8e9d0-1234-5678-90ab-cdef12345678",
+              "name": "result",
+              "value": "success",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "f52ed2c7-133c-40e7-8f39-e64b612a01fa",
+      "name": "Log Success Status",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        672,
+        -112
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1rC6H4z3hY1Ooddld0XU1xHAJXRZPw9eTFj8yuYLQGPk",
+          "mode": "list",
+          "cachedResultName": "website logs",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1rC6H4z3hY1Ooddld0XU1xHAJXRZPw9eTFj8yuYLQGPk/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1rC6H4z3hY1Ooddld0XU1xHAJXRZPw9eTFj8yuYLQGPk/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Status": "={{ $json.Status }}",
+            "timestamp": "={{ $json.timestamp }}",
+            "result": "={{ $json.result }}",
+            "error": "={{ $json.error ?? \"\" }}"
+          },
+          "matchingColumns": [
+            "timestamp"
+          ],
+          "schema": [
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "timestamp",
+              "displayName": "timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "result",
+              "displayName": "result",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "error",
+              "displayName": "error",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "144a2636-2fae-4191-9131-23129d03a222",
+      "name": "Save to Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1120,
+        -16
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "oFkbuEAAHAeDRopn",
+          "name": "Google Sheets OAuth2 API"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "console.log(\"Failed to save to Google Sheets:\", $input.all());\nreturn $input.all();"
+      },
+      "id": "bdd98e80-be62-439a-9265-1776a2146537",
+      "name": "Log Sheet Error",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1344,
+        -16
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Every 5 Minutes": {
+      "main": [
+        [
+          {
+            "node": "Check Website Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Website Status": {
+      "main": [
+        [
+          {
+            "node": "Log Success Status",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Log Error Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Error Status": {
+      "main": [
+        [
+          {
+            "node": "Send Error Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Error Alert": {
+      "main": [
+        [
+          {
+            "node": "Merge Results",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge Results": {
+      "main": [
+        [
+          {
+            "node": "Save to Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Success Status": {
+      "main": [
+        [
+          {
+            "node": "Merge Results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save to Google Sheets": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Log Sheet Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "versionId": "81c60c6a-9cbb-418f-adad-0d75036b84da",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "1950761a632e9497acb33df6f3bdc96a735cba4ee90d96cfb8ca3a014f519537"
+  },
+  "id": "axK1lQJMZ0E3nwSS",
+  "tags": []
+}
